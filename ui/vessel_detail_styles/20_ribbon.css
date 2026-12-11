@@ -1,0 +1,328 @@
+/* ─── Right: ribbon (top) + map (below, flex-grow) ─── */
+.vd3-map-wrap {
+  border: 1px solid var(--border);
+  border-radius: 0 0 6px 6px;      /* rounded bottom, flat top */
+  border-top: none;                /* ribbon has its own top border */
+  overflow: hidden;
+  flex: 1 1 auto;                  /* fill remaining vertical space */
+  min-height: 0;                   /* crucial for flex child to shrink */
+  position: relative;
+  background: var(--surface);
+}
+.vd3-map-wrap .leaflet-container {
+  width: 100%; height: 100%;
+  background: #eaf2fb;
+}
+
+.vd3-map-wrap .leaflet-tile-pane {
+  filter: grayscale(1) brightness(1.06) contrast(0.92);
+}
+
+.vd3-map-chrome {
+  position: absolute; top: 10px; left: 10px; z-index: 500;
+  display: flex; gap: 6px;
+}
+.vd3-map-chip {
+  background: rgba(255,255,255,0.96);
+  border: 1px solid var(--border); border-radius: 4px;
+  padding: 4px 8px; font-size: 10.5px;
+  font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+  color: var(--text-2);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.vd3-map-chip .material-icons-outlined {
+  font-size: 12px; color: var(--primary);
+}
+
+.vd3-map-legend-v3 {
+  position: absolute; bottom: 10px; left: 10px; z-index: 500;
+  background: rgba(255,255,255,0.96);
+  border: 1px solid var(--border); border-radius: 5px;
+  padding: 8px 10px; font-size: 10.5px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  pointer-events: none;
+}
+.vd3-map-legend-v3 .title {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.5px;
+  color: var(--text-hint); margin-bottom: 4px;
+}
+.vd3-map-legend-v3 .row {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 2px;
+}
+.vd3-map-legend-v3 .swatch {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+
+/* Well marker overlay used inside leaflet divIcon.
+   The <div> IS the marker: a colored disc with its W-label baked in.
+   Rendered via ui.run_javascript → L.divIcon → L.marker so we bypass
+   NiceGUI's JSON serialization (which can't represent L.DivIcon
+   instances). See map_panel._install_v3_markers for the installer. */
+.well-marker-v3 {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 10px; font-weight: 700;
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.3);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.well-marker-v3.selected {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 4px rgba(37,99,235,0.3), 0 1px 4px rgba(0,0,0,0.25);
+}
+
+/* ─── Ribbon timeline ────────────────────────────────── */
+.vd3-ribbon {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px 6px 0 0;
+  padding: 10px 14px 12px;
+  flex: 0 0 auto;
+}
+.vd3-ribbon-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: nowrap;
+}
+.vd3-ribbon-title {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
+  color: var(--text-hint); text-transform: uppercase;
+  white-space: nowrap;
+}
+.vd3-ribbon-cursor {
+  font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+  font-size: 11px; color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.vd3-ribbon-cursor b { color: var(--text); font-weight: 600; }
+
+/* Arrow navigation */
+.vd3-ribbon-nav {
+  display: inline-flex;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.vd3-ribbon-nav-btn {
+  background: transparent; border: none;
+  width: 24px; height: 24px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted);
+  padding: 0;
+}
+.vd3-ribbon-nav-btn:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.vd3-ribbon-nav-btn .material-icons-outlined { font-size: 16px; }
+.vd3-ribbon-nav-btn + .vd3-ribbon-nav-btn {
+  border-left: 1px solid var(--border);
+}
+
+/* Range switcher */
+.vd3-ribbon-range {
+  display: inline-flex;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px;
+}
+.vd3-ribbon-range-btn {
+  background: transparent; border: none;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 3px;
+  font-family: inherit;
+  letter-spacing: 0;
+}
+.vd3-ribbon-range-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+.vd3-ribbon-range-btn:hover:not(.active) {
+  color: var(--text-2);
+}
+
+/* Track geometry:
+   - axis (14 px)
+   - 2 px gap
+   - activity track (46 px)
+   - 3 px gap
+   - wells track (13 px)
+   → total 78 px */
+.vd3-ribbon-track-wrap {
+  position: relative;
+  height: 78px;
+  user-select: none;
+}
+.vd3-ribbon-axis {
+  position: absolute; left: 0; right: 0; top: 0; height: 14px;
+  display: flex; justify-content: space-between;
+  font-size: 9px;
+  font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+  color: var(--text-hint);
+  pointer-events: none;
+}
+.vd3-ribbon-track {
+  position: absolute;
+  left: 0; right: 0;
+  top: 16px;
+  height: 46px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px 4px 0 0;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  cursor: crosshair;
+}
+.vd3-ribbon-wells-track {
+  position: absolute;
+  left: 0; right: 0;
+  top: 65px;     /* 16 (axis+gap) + 46 (activity) + 3 (gap) */
+  height: 13px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 4px 4px;
+  overflow: hidden;
+}
+.vd3-ribbon-day {
+  position: absolute; top: 0; bottom: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  pointer-events: none;
+}
+.vd3-ribbon-day.missing {
+  background: rgba(217, 119, 6, 0.12);
+}
+.vd3-ribbon-day .act {
+  margin: 0 1px;
+  border-radius: 2px 2px 0 0;
+}
+
+/* Well bands — now live in the wells-track, fill its full height.
+   z-index: 2 keeps them above overlays. */
+.vd3-ribbon-band {
+  position: absolute;
+  top: 1px; bottom: 1px;
+  border-radius: 2px;
+  opacity: 0.95;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.1s, transform 0.1s, box-shadow 0.1s;
+  z-index: 2;
+}
+.vd3-ribbon-band:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+.vd3-ribbon-band.active {
+  opacity: 1;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,0.95),
+              0 0 0 2.5px rgba(37, 99, 235, 0.7);
+  z-index: 3;
+}
+.vd3-ribbon-band-label {
+  position: absolute;
+  left: 3px; top: 50%; transform: translateY(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  pointer-events: none;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+  line-height: 1;
+}
+
+/* Orange gap hatch — clearly distinct from out-of-focus bars */
+.vd3-ribbon-gap {
+  position: absolute;
+  top: 0; bottom: 0;
+  background: repeating-linear-gradient(45deg,
+    rgba(217, 119, 6, 0.20) 0,
+    rgba(217, 119, 6, 0.20) 3px,
+    rgba(217, 119, 6, 0.42) 3px,
+    rgba(217, 119, 6, 0.42) 6px);
+  border-left: 1.5px dashed rgba(217, 119, 6, 0.65);
+  border-right: 1.5px dashed rgba(217, 119, 6, 0.65);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Focus brush and cursor line span BOTH tracks (activity + wells) */
+.vd3-ribbon-focus {
+  position: absolute;
+  top: 16px;
+  bottom: 0;
+  background: rgba(37, 99, 235, 0.08);
+  border-left: 2px solid var(--primary);
+  border-right: 2px solid var(--primary);
+  pointer-events: none;
+  z-index: 1;
+}
+.vd3-ribbon-focus-handle {
+  position: absolute;
+  top: 16px;
+  bottom: 0;
+  width: 6px;
+  background: var(--primary);
+  cursor: ew-resize;
+  z-index: 3;
+  opacity: 0.8;
+}
+.vd3-ribbon-focus-handle:hover { opacity: 1; }
+.vd3-ribbon-focus-handle::before {
+  content: ""; position: absolute;
+  left: 50%; top: 50%;
+  width: 2px; height: 14px;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  border-radius: 1px;
+}
+.vd3-ribbon-cursor-line {
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  width: 2px;
+  background: var(--sidebar);
+  pointer-events: none;
+  z-index: 4;
+}
+.vd3-ribbon-cursor-line::before {
+  content: ""; position: absolute;
+  top: 0; left: -4px;
+  width: 10px; height: 10px;
+  background: var(--sidebar);
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+
+.vd3-ribbon-legend {
+  display: flex; gap: 12px;
+  margin-top: 6px;
+  font-size: 10px; color: var(--text-muted);
+}
+.vd3-ribbon-legend .item {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.vd3-ribbon-legend .swatch {
+  width: 10px; height: 8px; border-radius: 2px;
+  display: inline-block;
+}
+.vd3-ribbon-legend .cursor-mark {
+  width: 2px; height: 10px; background: var(--sidebar);
+  display: inline-block;
+}

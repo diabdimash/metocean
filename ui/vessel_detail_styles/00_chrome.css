@@ -1,0 +1,346 @@
+/* Force NiceGUI's <nicegui-html> wrapper (emitted by ui.html()) to render
+   as a block element. Without this, browsers treat unknown tags as
+   `display: inline` by default, which prevents the inner elements (cards,
+   toolbars) from stretching to the parent's width inside flex columns.
+   Do NOT apply to <nicegui-element> — those already have layout classes
+   like .nicegui-column / .nicegui-row that set their own display rules. */
+nicegui-html { display: block; }
+
+/* But inside specific tight flex containers, the wrapper must be
+   transparent so the inner element becomes the flex item. */
+.vt3-row > nicegui-html,
+.vh-card > nicegui-html,
+.vh-badges > nicegui-html,
+.vd3-map-chrome > nicegui-html,
+.vd3-ribbon-legend > nicegui-html { display: contents; }
+
+/* Fallback vars for sidebar-active / primary in case styles.py doesn't set them */
+:root {
+  --primary: #2563eb;
+  --sidebar-active: #24334a;
+}
+
+/* ─── Breadcrumb ─────────────────────────────────────── 
+.vd3-breadcrumb {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 8px; font-size: 12px;
+}
+.vd3-breadcrumb a { color: var(--text-muted); text-decoration: none; cursor: pointer; }
+.vd3-breadcrumb a:hover { color: var(--text-2); }
+.vd3-breadcrumb .sep { color: var(--text-hint); font-size: 14px; }
+.vd3-breadcrumb .current { color: var(--text-2); font-weight: 500; } */
+
+/* ─── Compact header card ────────────────────────────── 
+.vh-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.vh-title-block { flex-shrink: 0; }
+.vh-spacer { flex: 1; min-width: 0; } */
+
+/* ─── Full-bleed header wrapper ──────────────────────── */
+/* The vessel detail page sits inside page_layout's 60px gutter.
+   This wrapper breaks out so the header card spans edge-to-edge,
+   matching the wells page's full-width sticky toolbar treatment.
+   Internal padding restores the gutter so content aligns with the
+   toolbar/grid below. Not sticky — just lives at the top. */
+.vd3-header-fullbleed {
+  width: calc(100% + 120px);
+  margin: -20px -60px 8px -60px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 60px;
+  box-sizing: border-box;
+}
+
+/* ─── Compact header card (now full width within wrapper) ─── */
+.vh-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.vh-title-block { flex-shrink: 0; }
+.vh-spacer { flex: 1; min-width: 0; }
+
+/* ─── Back link inside the header card ───────────────── */
+.vh-back {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.vh-back:hover {
+  background: var(--surface-alt, rgba(0,0,0,0.04));
+  color: var(--text-2);
+}
+.vh-back .material-icons-outlined {
+  font-size: 16px;
+}
+.vh-back-label { font-weight: 500; }
+
+.vh-divider {
+  width: 1px; height: 20px;
+  background: var(--border);
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+
+.live-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+.live-badge .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+/* LIVE — green, pulsing */
+.live-badge.live {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.live-badge.live .dot {
+  background: var(--success);
+  animation: vd3PulseDot 2s infinite;
+}
+/* STALE — amber, no pulse */
+.live-badge.stale {
+  background: #fffbeb;
+  color: #b45309;
+}
+.live-badge.stale .dot {
+  background: #d97706;
+}
+/* OFFLINE — gray, no pulse */
+.live-badge.offline {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+.live-badge.offline .dot {
+  background: #9ca3af;
+}
+@keyframes vd3PulseDot { 0%,100% {opacity:1} 50% {opacity:0.35} }
+/*.vh-name { font-size: 16px; font-weight: 600; color: var(--text); }
+.vh-meta {
+  font-size: 12px; color: var(--text-hint);
+  font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+}*/
+
+/* Title + meta on ONE line — vessel name first, meta as a muted
+   inline trailer separated by a dot. Saves ~16px of vertical
+   space vs the previous stacked layout. */
+.vh-title-block {
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.vh-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.vh-meta {
+  font-size: 11px;
+  color: var(--text-hint);
+  font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vh-badges { display: flex; align-items: center; gap: 6px; }
+.vh-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 4px;
+}
+.vh-badge .val {
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.vh-badge .lab { font-size: 11px; opacity: 0.7; }
+
+/* ─── Toolbar — 2 rows ───────────────────────────────── */
+.vt3-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; overflow: hidden;
+  margin-bottom: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.vt3-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 16px; flex-wrap: wrap;
+}
+.vt3-row.focus { background: var(--surface); }
+.vt3-row.fetch {
+  border-top: 1px dashed var(--border);
+  background: var(--surface-alt);
+}
+.vt3-intent {
+  display: flex; align-items: center; gap: 6px;
+  min-width: 128px;
+}
+.vt3-intent .material-icons-outlined {
+  font-size: 15px; color: var(--text-muted);
+}
+.vt3-intent .lab {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+  color: var(--text-2);
+}
+.vt3-intent .sub { font-size: 10.5px; color: var(--text-hint); }
+.vt3-intent .stacked {
+  display: flex; flex-direction: column; line-height: 1.3;
+}
+.vt3-divider-v {
+  width: 1px; align-self: stretch;
+  background: var(--border); margin: 0 2px;
+}
+.vt3-datefield { display: flex; align-items: center; gap: 6px; }
+
+/* Native date input (lightest, most reliable in NiceGUI) */
+.vt3-card input.date-input {
+  height: 32px; padding: 0 10px;
+  border: 1px solid var(--border); border-radius: 5px;
+  background: #fff; font-family: inherit;
+  font-size: 12px; color: var(--text);
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+}
+.vt3-card input.date-input.wide { width: 140px; }
+.vt3-card input.date-input:focus {
+  outline: none; border-color: var(--primary);
+}
+.vt3-caret { color: var(--text-hint); font-size: 12px; }
+
+/* Compress Quasar's q-input/q-field chrome to hit 32px height. Targeted to
+   toolbar rows only so other pages are not affected. */
+.vt3-row .q-field--outlined .q-field__control {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: 5px !important;
+}
+.vt3-row .q-field--outlined .q-field__control::before { border-radius: 5px; }
+.vt3-row .q-field__native,
+.vt3-row .q-field__input {
+  padding: 0 !important;
+  min-height: 0 !important;
+  font-size: 12px !important;
+  font-family: inherit !important;
+}
+.vt3-row .q-field__marginal {
+  height: 32px !important;
+  min-height: 32px !important;
+  font-size: 12px !important;
+  padding: 0 2px;
+}
+.vt3-row .q-field__append,
+.vt3-row .q-field__prepend { height: 32px !important; }
+.vt3-row .q-field__bottom { display: none !important; }
+
+/* Inline number input (speed / radius / min / gap)
+   The wrapper layout reserves space for the customised-state dot
+   (left of the label) and the reset icon (right of the combo) at
+   ALL times, even when they're hidden. Without reserved space,
+   showing/hiding these on every keystroke causes the combo and
+   the value inside it to visibly shift -- the input width shrinks
+   when the icon appears, and typed digits scroll left out of view.
+   The fix is `visibility: hidden` instead of `display: none` so
+   the slots persist regardless of state. */
+.num-inline {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 32px;
+}
+.num-inline > label {
+  font-size: 10.5px; color: var(--text-hint);
+  font-weight: 600; letter-spacing: 0.2px;
+  display: inline-flex; align-items: center; gap: 2px;
+}
+.num-inline .combo {
+  display: flex; align-items: stretch; width: 68px;
+  border: 1px solid var(--border); border-radius: 5px;
+  background: #fff; overflow: hidden; height: 30px;
+  box-sizing: border-box;
+}
+/* Min and Gap hold 1- or 2-digit integers — give them a narrower
+   combo so they don't look comically empty next to the decimal
+   inputs. The .narrow modifier is applied via the data-param
+   wrapper class in toolbar.py. */
+.num-inline.narrow .combo { width: 52px; }
+.num-inline input {
+  flex: 1; min-width: 0;
+  border: none; background: transparent;
+  font-family: inherit; font-size: 12px;
+  color: var(--text); padding: 0 6px;
+  font-variant-numeric: tabular-nums; text-align: right;
+  box-sizing: border-box;
+  /* Hide the browser-native spinner: when it appears on focus it
+     steals ~16px from the right side of the input and pushes the
+     visible value left. We declare both the unprefixed `appearance`
+     (CSS standard) and `-moz-appearance` since Firefox still needs
+     the prefixed form. The WebKit pseudo-elements below cover
+     Chrome/Edge/Safari. */
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.num-inline input::-webkit-outer-spin-button,
+.num-inline input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.num-inline input:focus { outline: none; }
+.num-inline .sfx {
+  padding: 0 6px;
+  display: flex; align-items: center;
+  font-size: 10px; color: var(--text-hint);
+  border-left: 1px solid var(--border);
+}
+
+.vt3-btn-primary {
+  background: var(--sidebar); color: #fff; border: none;
+  border-radius: 5px; font-size: 12px; font-weight: 500;
+  height: 32px; padding: 0 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: inherit;
+}
+.vt3-btn-primary:hover { background: var(--sidebar-active); }
+.vt3-btn-primary .material-icons-outlined { font-size: 14px; }
+
+.vt3-btn-secondary {
+  background: transparent; color: var(--text-2);
+  border: 1px solid var(--border); border-radius: 5px;
+  font-size: 12px; font-weight: 500; height: 32px;
+  padding: 0 12px; cursor: pointer; font-family: inherit;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.vt3-btn-secondary:hover { background: #fff; }
+.vt3-btn-secondary .material-icons-outlined { font-size: 14px; }
+
+.vt3-feedback {
+  font-size: 11px; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.vt3-feedback b { font-weight: 600; color: var(--text-2); }
+.vt3-quick-all {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--primary); font-size: 11px; height: 30px;
+  padding: 0 8px; border-radius: 4px; font-family: inherit;
+  font-weight: 500;
+}
+.vt3-quick-all:hover { background: var(--surface-alt); }

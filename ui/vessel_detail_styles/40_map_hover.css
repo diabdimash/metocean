@@ -1,0 +1,14 @@
+/* ─── Hover tooltip on v3 well divIcon markers ────────────
+   This one DOES render (it's bound programmatically via L.marker's
+   bindTooltip inside _install_v3_markers with direction:'top'). */
+.leaflet-tooltip.well-marker-hover {
+  background: #fff !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
+  padding: 6px 8px !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-size: 12px !important;
+  color: var(--text) !important;
+  line-height: 1.4 !important;
+}

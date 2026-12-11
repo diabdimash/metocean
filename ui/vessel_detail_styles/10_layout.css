@@ -1,0 +1,259 @@
+/* ─── Main split layout ──────────────────────────────── */
+.vd3-grid {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+  /* Fill viewport bottom: top space used by breadcrumb (20px) +
+     header card (~58px) + toolbar 2 rows (~90px) + page padding (40px)
+     + a small buffer (~32px) ≈ 240px. Adjust if you add/remove
+     top-level elements. */
+  height: calc(100vh - 210px);
+  min-height: 520px;
+}
+
+.vd3-left {
+  width: 360px; flex-shrink: 0;
+  display: flex; flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.vd3-right {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column;
+  height: 100%;
+  gap: 0;
+  min-height: 0;
+}
+/* NiceGUI's @ui.refreshable wraps its output in nicegui-element <div>
+   or similar. Make those wrappers fill their parent so child panels
+   (.vd3-left-panel, .vd3-map-wrap) that use height:100% actually
+   get a defined height to measure against. */
+.vd3-left > *,
+.vd3-right > * {
+  min-height: 0;
+}
+.vd3-left > nicegui-element,
+.vd3-left > nicegui-html {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Left: well list panel — fills parent height */
+.vd3-left-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  height: 100%;
+  display: flex; flex-direction: column;
+}
+.vd3-left-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+.vd3-left-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  color: var(--text-2); text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px;
+}
+.vd3-left-title .count-chip {
+  background: var(--sidebar); color: #fff;
+  padding: 1px 6px; border-radius: 10px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0; font-variant-numeric: tabular-nums;
+}
+.vd3-counts {
+  display: flex; gap: 4px;
+  font-size: 10.5px; font-variant-numeric: tabular-nums;
+}
+.vd3-count {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 6px; border-radius: 3px; font-weight: 600;
+}
+.vd3-count.pending { background: #fffbeb; color: #b45309; }
+.vd3-count.confirmed { background: #ecfdf5; color: #047857; }
+
+/* Tab switcher (Wells | Timeline) — each tab takes half of the left
+   panel width via flex:1. Matches the reference q-tabs look: underline
+   on the active tab, no gap/padding around. */
+.vd3-left-tabs {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  min-height: 40px;
+}
+.vd3-left-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  height: 40px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;   /* overlap the container's bottom border */
+  transition: color 0.1s, background 0.1s;
+}
+.vd3-left-tab:hover { color: var(--text-2); }
+.vd3-left-tab.active {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom-color: var(--primary);
+}
+.vd3-left-tab .material-icons-outlined { font-size: 17px; }
+
+.vd3-left-scroll {
+  flex: 1; overflow-y: auto;
+  padding: 0 0 8px;
+}
+
+/* ───────────────────────────────────────────────────────
+   Timeline tab.
+   Grid layout per row:
+     [DATE 72px] [WELLS 82px] [ACTIVITY flex] [PTS 44px]
+   ─────────────────────────────────────────────────────── */
+.dt-summary {
+  padding: 8px 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-header-grid {
+  display: grid;
+  grid-template-columns: 72px 82px 1fr 44px;
+  gap: 10px;
+  padding: 8px 14px 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--text-hint);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.dt-month {
+  padding: 6px 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: var(--text-2);
+  text-transform: uppercase;
+  background: var(--surface-alt);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+.dt-row {
+  display: grid;
+  grid-template-columns: 72px 82px 1fr 44px;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  cursor: default;
+  transition: background 0.1s;
+}
+.dt-row.has-data { cursor: pointer; }
+.dt-row.has-data:hover { background: var(--surface-alt); }
+.dt-row.selected {
+  background: rgba(37, 99, 235, 0.08);
+  border-left: 2px solid var(--primary);
+  padding-left: 12px;
+}
+.dt-row.missing {
+  opacity: 0.85;
+}
+
+.dt-date {
+  font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.1px;
+}
+
+.dt-well-badges {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.dt-well-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 5px;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  min-width: 22px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.dt-bar {
+  position: relative;
+  height: 8px;
+  background: var(--surface-alt);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.dt-bar.missing {
+  background: repeating-linear-gradient(45deg,
+    rgba(217, 119, 6, 0.10) 0,
+    rgba(217, 119, 6, 0.10) 3px,
+    rgba(217, 119, 6, 0.28) 3px,
+    rgba(217, 119, 6, 0.28) 6px);
+}
+.dt-bar > div {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.2s;
+}
+
+.dt-pts {
+  text-align: right;
+  font-family: 'SF Mono', ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.dt-row.missing .dt-pts {
+  color: var(--text-hint);
+}
+
+/* Inline gap warning bar — colors come from inline style so
+   severity-specific hues can be set per instance. */
+.dt-gap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 10.5px;
+  font-weight: 500;
+  border-bottom: 1px solid;
+}
+.dt-gap .material-icons-outlined {
+  font-size: 14px;
+  flex-shrink: 0;
+}

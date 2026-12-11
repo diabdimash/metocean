@@ -1,0 +1,1 @@
+"""ui/components/wells/ — Merit-sync UI components for the /wells page."""

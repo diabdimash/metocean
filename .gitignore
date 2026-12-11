@@ -1,0 +1,32 @@
+# Secrets
+.env
+
+# Local database (contains real vessel / well data)
+metocean.db
+metocean.db-journal
+metocean.db-wal
+metocean.db-shm
+*.sqlite
+*.sqlite3
+
+# NiceGUI per-user session storage
+.nicegui/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Logs / exports
+*.log
+*.xlsx
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
